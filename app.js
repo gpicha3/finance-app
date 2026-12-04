@@ -728,6 +728,7 @@ $('#view-loans').addEventListener('click', (e) => {
   if (a) { state.savChart = a.dataset.savChart; renderLoans(viewModel()); }
   if (b) { state.savF = b.dataset.savF; renderLoans(viewModel()); }
 });
+$('#refreshBtn').addEventListener('click', (e) => { const b = e.currentTarget; b.classList.add('spin'); Promise.resolve(sync()).finally(() => b.classList.remove('spin')); });
 $('#view-fixed').addEventListener('click', (e) => {
   const x = e.target.closest('[data-fix-step]');
   if (!x || x.disabled) return;
