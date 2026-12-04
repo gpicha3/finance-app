@@ -253,6 +253,7 @@ function savingsPanel(sv, vm) {
 const L4 = (th, en) => (LANG === 'en' ? en : th);
 const SVG4 = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC4 = {
+  back4: SVG4('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
   wallet: SVG4('<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1V7z"/><path d="M4 7l11-3v3"/><circle cx="16" cy="13.5" r="1.2"/>'),
   cal: SVG4('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
   bill: SVG4('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
@@ -380,7 +381,10 @@ function sheetCycle() {
   return { vm, c: vm.cycles.find((x) => x.key === state.cycleKey) || vm.current };
 }
 // วัน: ‹ วันที่ › · ใช้ไป / งบวันนี้ · แยกหมวดพร้อมรายการ (แบบ mock daySheet)
+let day4Key = null;
 function daySheet(key) {
+  const prevKey = sheetWrap.hidden ? null : day4Key;
+  day4Key = key;
   const { vm, c } = sheetCycle();
   const d = Calc.dailyBreakdown(c, vm.now);
   const days = d.days.filter((x) => Calc.parseYmd(x.date)).slice().reverse();
@@ -399,6 +403,11 @@ function daySheet(key) {
       <span class="c4-pill ${day.over ? 'bad' : ''}">${day.over ? `${L4('เกิน', 'Over by')} ${plain(day.total - lim)} ${t('currency')}` : `${L4('เหลือ', 'Left')} ${plain(lim - day.total)} ${t('currency')}`}</span></div>
     ${[...cats].map(([n, rows]) => `<div class="card4 flat4">${li4(icOf(n), esc(n), `${rows.length} ${L4('รายการ', 'items')}`, money(rows.reduce((a, r) => a + r.amount, 0)), '', 'flat')}
       <div class="hr4"></div>${rows.map((r) => `<div class="rowx4 it4"><span>${esc(r.item) || '–'}${r.note ? ` <i class="dim4">· ${esc(r.note)}</i>` : ''}</span><span>${money(r.amount)}</span></div>`).join('')}</div>`).join('')}`);
+  if (prevKey && prevKey !== key && !RM4.matches) {
+    const dir = key > prevKey ? 1 : -1;
+    [...$('.sb4', sheetWrap).children].forEach((n, k) => n.animate && n.animate([{ transform: `translateX(${dir * 44}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: 320, delay: Math.min(k, 5) * 26, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  }
 }
 // หมวด: ยอดรอบนี้ · กราฟ 10 วันล่าสุด · รายการแต่ละวัน (แตะ = ดูวันนั้น) (แบบ mock catSheet)
 function catSheet(name) {
@@ -527,7 +536,7 @@ function renderCycles(vm) {
         <div class="pager-title"><b>${esc(cycleRange(c))}</b><small>${L4('ใช้', 'Spent')} ${plain(c.expense)} / ${plain(Calc.BUDGET)} ${t('currency')}</small></div>
         <button type="button" class="ib4" data-cyc-step="-1" ${newer ? '' : 'disabled'} aria-label="${L4('รอบถัดไป', 'Next')}">${IC4.next}</button></div>
       <div class="trk4 ${left < 0 ? 'bad' : ''}"><i style="width:${(used * 100).toFixed(1)}%"></i></div>
-      ${c.key === vm.key ? '' : `<button type="button" class="btn4 full" data-cycle-now>${L4('กลับรอบปัจจุบัน', 'Back to this cycle')}</button>`}
+      ${c.key === vm.key ? '' : `<button type="button" class="now4" data-cycle-now>${IC4.back4}${L4('กลับรอบปัจจุบัน', 'Back to this cycle')}</button>`}
     </section>
     ${c.invalid ? `<p class="hint warn">${t('invalid_rows', c.invalid)}</p>` : ''}
     ${v4Calendar(c, vm.now)}
@@ -619,7 +628,7 @@ function renderFixed(vm) {
       <div class="pg4-row"><button type="button" class="ib4" data-fix-step="-1" ${list[idx - 1] ? '' : 'disabled'} aria-label="${L4('เดือนก่อน', 'Previous month')}">${IC4.back}</button>
         <div class="pager-title"><b>${esc(Calc.fmtYmLong(b.ym))}</b><small>${esc(Calc.fmtRange(range.start, range.end))}</small></div>
         <button type="button" class="ib4" data-fix-step="1" ${list[idx + 1] ? '' : 'disabled'} aria-label="${L4('เดือนถัดไป', 'Next month')}">${IC4.next}</button></div>
-      ${b.ym === vm.fixYm ? '' : `<button type="button" class="btn4 full" data-fix-now>${L4('กลับเดือนปัจจุบัน', 'Back to this month')}</button>`}
+      ${b.ym === vm.fixYm ? '' : `<button type="button" class="now4" data-fix-now>${IC4.back4}${L4('กลับเดือนปัจจุบัน', 'Back to this month')}</button>`}
     </section>
     <section class="panel card4 sum4">
       <small>${L4('เงินเดือน', 'Salary')}</small>
@@ -735,7 +744,7 @@ $('#view-fixed').addEventListener('click', (e) => {
   const vm = viewModel();
   const i = vm.blocks.findIndex((b) => b.ym === state.fixYm);
   const nb = vm.blocks[i + Number(x.dataset.fixStep)];
-  if (nb) { state.fixYm = nb.ym; renderFixed(vm); }
+  if (nb) { state.fixYm = nb.ym; renderFixed(vm); slide4($('#view-fixed'), Number(x.dataset.fixStep)); }
 });
 $('#view-cycles').addEventListener('click', (e) => {
   const x = e.target.closest('[data-cyc-step]');
@@ -743,8 +752,31 @@ $('#view-cycles').addEventListener('click', (e) => {
   const vm = viewModel();
   const idx = vm.cycles.findIndex((c) => c.key === state.cycleKey);
   const c = vm.cycles[idx + Number(x.dataset.cycStep)];
-  if (c) { state.cycleKey = c.key; renderCycles(vm); }
+  if (c) { state.cycleKey = c.key; renderCycles(vm); slide4($('#view-cycles'), -Number(x.dataset.cycStep)); }
 });
+// เลื่อนซ้ายขวาแบบแอป (5 ธ.ค. 2026): เนื้อหาใหม่ไหลเข้าจากฝั่งที่ไป (ย้อนหลัง = จากซ้าย · ถัดไป = จากขวา) · ปัดบนการ์ดเดือน/ปฏิทินก็เปลี่ยนได้
+const RM4 = matchMedia('(prefers-reduced-motion: reduce)');
+function slide4(root, dir) {
+  if (!root || RM4.matches || !dir) return;
+  [...root.children].forEach((c, i) => {
+    const t = c.classList.contains('pager4') ? c.querySelector('.pager-title') : c;
+    if (!t || !t.animate) return;
+    t.animate([{ transform: `translateX(${dir * 44}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: 340, delay: Math.min(i, 5) * 28, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+  });
+}
+function swipe4(el, sel, cb) {
+  let x0 = null, y0 = 0;
+  el.addEventListener('touchstart', (e) => { x0 = e.target.closest(sel) ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) cb(dx < 0 ? 1 : -1);   // ปัดซ้าย = ไปข้างหน้า (ใหม่กว่า)
+  });
+}
+swipe4($('#view-cycles'), '#cyclePager, .cal4', (d) => { const b = $(`#view-cycles [data-cyc-step="${-d}"]`); if (b && !b.disabled) b.click(); });
+swipe4($('#view-fixed'), '#fixPager', (d) => { const b = $(`#view-fixed [data-fix-step="${d}"]`); if (b && !b.disabled) b.click(); });
+swipe4(sheetEl, '.sb4', (d) => { const b = $(`.pg4-row .ib4[aria-label="${d < 0 ? L4('วันก่อน', 'Previous day') : L4('วันถัดไป', 'Next day')}"]`, sheetWrap); if (b && !b.disabled) b.click(); });
 
 /* ---------- สลับหน้า ---------- */
 function markTab(name) {
@@ -1256,9 +1288,9 @@ document.addEventListener('click', (e) => {
     showTab(goto.dataset.goto);
     return;
   }
-  if (e.target.closest('[data-cycle-now]')) { state.cycleKey = null; render(); return; }
+  if (e.target.closest('[data-cycle-now]')) { state.cycleKey = null; render(); slide4($('#view-cycles'), 1); return; }
   if (e.target.closest('[data-savings-all]')) { state.savingsAll = !state.savingsAll; render(); return; }
-  if (e.target.closest('[data-fix-now]')) { state.fixYm = null; render(); }
+  if (e.target.closest('[data-fix-now]')) { state.fixYm = null; render(); slide4($('#view-fixed'), 1); }
 });
 
 document.addEventListener('visibilitychange', () => {

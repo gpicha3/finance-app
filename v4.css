@@ -230,3 +230,11 @@
 @keyframes v4spin { to { transform: rotate(360deg); } }
 .v4 .refresh4 { pointer-events: auto; margin-left: -6px; }
 .scrolled .refresh4 { display: none; }
+
+/* ปุ่มกลับรอบ/เดือนปัจจุบัน ให้เข้าธีม (5 ธ.ค. 2026): pill สี Secondary อ่อน + ไอคอนย้อน · ตรงกลางใต้ชื่อเดือน */
+.v4 .now4 { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 12px auto 0; height: 38px; padding: 0 18px; border: 0; border-radius: 99px;
+  background: var(--sec-soft); color: var(--sec-ink); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: transform .15s ease; position: relative; }
+.v4 .now4::after { content: ""; position: absolute; inset: -4px; }
+.v4 .now4:active { transform: scale(.96); }
+.v4 .now4 svg { width: 16px; height: 16px; }
+.v4 #cyclePager, .v4 #fixPager, .v4 .cal4 { touch-action: pan-y; }
