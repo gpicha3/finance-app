@@ -239,6 +239,76 @@ function savingsPanel(sv, vm) {
   </section>`;
 }
 
+/* ---------- การ์ดปัด v4 (#88 · 5 ธ.ค. 2026) แบบ mock: วันนี้ · รอบนี้ · ผ่อน · เงินเก็บ ----------
+   แทนวงแหวน+ต้นไม้เดิม · ตัวเลขจาก vm เดียวกัน · จุดด้านล่าง = การ์ดที่ดูอยู่ (bindV4Swipe) */
+const L4 = (th, en) => (LANG === 'en' ? en : th);
+const SVG4 = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC4 = {
+  wallet: SVG4('<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1V7z"/><path d="M4 7l11-3v3"/><circle cx="16" cy="13.5" r="1.2"/>'),
+  cal: SVG4('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+  bill: SVG4('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+  piggy: SVG4('<path d="M5 11a7 6 0 0 1 13-2h2v4l-2 1-1 3h-3v-2h-3v2H8l-1-3a5 5 0 0 1-2-3z"/><circle cx="15" cy="10.5" r=".8"/>'),
+};
+const seg4 = (p, n = 16) => `<div class="c4-seg" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < Math.round(Math.max(0, Math.min(1, p)) * n) ? 'on' : ''}" style="animation-delay:${i * 25}ms"></i>`).join('')}</div>`;
+const card4 = (attrs, ic, v, name, pill, body) => `<div class="c4-card"${attrs}><div class="c4-k"><span class="c4-ic" style="background:var(--ic-${v})">${IC4[ic]}</span>${name}${pill}</div>${body}</div>`;
+let v4Pos = 0;
+function v4Cards(vm, st) {
+  const b = vm.budget;
+  const leftToday = b.allowedToday - b.spentToday;
+  const cards = [];
+  cards.push(['Today', card4('', 'wallet', 'a', L4('วันนี้', 'Today'), `<span class="c4-pill ${st.cls === 'good' ? '' : 'bad'}">${st.cls === 'good' ? L4('ตามแผน', 'On plan') : st.cls === 'bad' ? L4('เกินงบ', 'Over budget') : L4('เร็วกว่าแผน', 'Over pace')}</span>`,
+    `<b class="c4-n ${leftToday < 0 ? 'bad' : ''}">${leftToday < 0 ? '−' : ''}${plain(Math.abs(leftToday))}<small>${t('currency')}</small></b>
+     <span class="c4-s">${leftToday < 0 ? L4('ใช้เกินวันนี้', 'Over today') : L4('ใช้ได้อีกวันนี้', 'Left to spend today')} · ${L4('ใช้ไป', 'spent')} ${plain(b.spentToday)} / ${plain(b.allowedToday)}</span>
+     ${seg4(b.allowedToday ? b.spentToday / b.allowedToday : 1)}`)]);
+  cards.push(['Cycle', card4(' role="button" tabindex="0" data-goto="cycles"', 'cal', 'b', L4('รอบนี้', 'This cycle'), `<span class="c4-pill">${L4(`อีก ${b.days} วันเงินเข้า`, `Payday in ${b.days}d`)}</span>`,
+    `<b class="c4-n">${Math.round(b.pct)}<small>% ${L4('ใช้ไป', 'used')}</small></b>
+     <span class="c4-s">${L4('เหลือ', '')} ${plain(Math.abs(b.left))} ${t('currency')} ${b.left < 0 ? L4('(เกินงบ)', 'over budget') : L4(`จาก ${plain(b.budget)}`, `left of ${plain(b.budget)}`)}</span>
+     ${seg4(b.pct / 100)}
+     <span class="c4-s sm">${b.ahead > 0 ? L4(`เร็วกว่าแผน ${plain(b.ahead)} ${t('currency')}`, `${plain(b.ahead)} over plan`) : L4(`ช้ากว่าแผน ${plain(-b.ahead)} ${t('currency')}`, `${plain(-b.ahead)} under plan`)}</span>`)]);
+  const act = vm.loans.items.filter((i) => !i.done);
+  if (act.length) {
+    const big = act.slice().sort((x, y) => y.totalMonths - x.totalMonths)[0];
+    const next = act.map((i) => i.nextDue).filter(Boolean).sort((x, y) => +new Date(x) - +new Date(y))[0];
+    cards.push(['Loans', card4(' role="button" tabindex="0" data-goto="loans"', 'bill', 'd', L4('ผ่อน', 'Loans'), next ? `<span class="c4-pill">${L4('งวดถัดไป', 'Next')} ${esc(Calc.fmtDate(next))}</span>` : '',
+      `<b class="c4-n">${plain(vm.loans.now)}<small>${t('currency')}</small></b>
+       <span class="c4-s">${L4(`ต่อเดือน · ${act.length} รายการ`, `a month · ${act.length} loans`)}</span>
+       ${seg4(big.paid / big.totalMonths)}
+       <span class="c4-s sm">${esc(big.name || '')} ${L4(`จ่ายแล้ว ${big.paid} จาก ${big.totalMonths} งวด`, `${big.paid} of ${big.totalMonths} paid`)}</span>`)]);
+  }
+  const sv = vm.savings;
+  if (sv && sv.total != null) {
+    const parts = [sv.make != null ? 'Make' : '', sv.stock?.value != null ? (sv.stock.symbol || L4('หุ้น', 'Stock')) : ''].filter(Boolean).join(' + ');
+    cards.push(['Savings', card4(' role="button" tabindex="0" data-v4-sav', 'piggy', 'c', L4('เงินเก็บ', 'Savings'), '',
+      `<b class="c4-n">${plain(sv.total)}<small>${t('currency')}</small></b>
+       <span class="c4-s">${esc(parts)}</span>
+       ${sv.stock?.pnl != null ? `<span class="c4-s sm ${sv.stock.pnl < 0 ? 'bad' : ''}">${t('stock_pnl', signed(sv.stock.pnl))}</span>` : ''}`)]);
+  }
+  v4Pos = Math.min(v4Pos, cards.length - 1);
+  return `<div class="c4-sw" id="v4sw" aria-label="${L4('สรุป ปัดซ้ายขวา', 'Summary, swipe')}">${cards.map((c) => c[1]).join('')}</div>
+    <div class="c4-dots" id="v4dots">${cards.length > 1 ? cards.map(([n], i) => `<button type="button" class="${i === v4Pos ? 'on' : ''}" data-i="${i}" aria-label="${n}"><i></i></button>`).join('') : ''}</div>`;
+}
+function bindV4Swipe() {
+  const sw = $('#v4sw');
+  if (!sw || sw.dataset.bound) return;
+  sw.dataset.bound = '1';
+  if (v4Pos && sw.children[v4Pos]) sw.scrollLeft = sw.children[v4Pos].offsetLeft - sw.children[0].offsetLeft;
+  sw.addEventListener('scroll', () => {
+    const first = sw.children[0]; if (!first) return;
+    const i = Math.round(sw.scrollLeft / (first.offsetWidth + 12));
+    if (i === v4Pos) return;
+    v4Pos = i;
+    $$('#v4dots button').forEach((x, k) => x.classList.toggle('on', k === i));
+  }, { passive: true });
+  $('#v4dots')?.addEventListener('click', (e) => {
+    const x = e.target.closest('button[data-i]'); if (!x) return;
+    const c = sw.children[Number(x.dataset.i)];
+    if (c) sw.scrollTo({ left: c.offsetLeft - sw.children[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+}
+$('#view-today').addEventListener('click', (e) => {
+  if (e.target.closest('[data-v4-sav]')) $('#view-today .savings')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
 function renderToday(vm) {
   const el = $('#view-today');
   if (!state.data) {
@@ -256,18 +326,7 @@ function renderToday(vm) {
   const invalid = vm.current.invalid ? `<p class="hint warn">${t('invalid_rows', vm.current.invalid)}</p>` : '';
   const blk = vm.block;
   el.innerHTML = `${banner}
-    <section class="panel hero">
-      <div class="ring">
-        ${budgetRing(b)}
-        ${buddy(b)}
-      </div>
-      <div class="today-num">
-        <span>${t('today_pair')}</span>
-        <div class="num ${plain(b.spentToday).length + plain(b.allowedToday).length > 7 ? 'long' : ''}" aria-label="${esc(t('today_aria', moneyText(b.spentToday), moneyText(b.allowedToday)))}"><b class="${over ? 'bad' : ''}">${plain(b.spentToday)}</b><i> / ${whole(b.allowedToday)}</i></div>
-      </div>
-      <div class="status ${st.cls}">${st.icon}<span>${st.text}</span></div>
-      <div class="hero-foot">${t(b.left < 0 ? 'budget_over' : 'budget_left', whole(Math.abs(b.left)))}</div>
-    </section>
+    ${v4Cards(vm, st)}
     ${invalid}
     ${accountCards(state.data.accounts)}
     ${savingsPanel(vm.savings, vm)}
@@ -483,6 +542,7 @@ function applyLanguage() {
 function render() {
   const vm = viewModel();
   renderToday(vm);
+  bindV4Swipe();
   renderCycles(vm);
   renderFixed(vm);
   renderLoans(vm);

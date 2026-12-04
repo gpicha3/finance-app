@@ -38,3 +38,33 @@
 :root.v4[data-alpha-mode] .hub-back { background: var(--glass); border: 1px solid var(--glass-edge); color: var(--text); }
 :root.v4[data-alpha-mode] .banner button, :root.v4[data-alpha-mode] .tile .go, :root.v4[data-alpha-mode] .sv-more { color: var(--sec-ink); }
 :root.v4[data-alpha-mode] .payday i { background: var(--sec-soft); }
+
+/* ---------- หน้าวันนี้: การ์ดตัวเลขใหญ่ปัดซ้ายขวา แบบ mock (app.js → v4Cards) ---------- */
+.c4-sw { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 18px 16px 52px; margin: -4px -16px -36px; scrollbar-width: none; scroll-padding: 0 16px; -webkit-overflow-scrolling: touch; }
+.c4-sw::-webkit-scrollbar { display: none; }
+.c4-sw::after { content: ""; flex: 0 0 2px; }
+.c4-card { flex: 0 0 calc(100% - 24px); min-width: 0; overflow: hidden; scroll-snap-align: start; min-height: 260px; display: flex; flex-direction: column; padding: 20px; color: var(--text);
+  background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 26px; box-shadow: var(--glass-shadow); transition: transform .2s cubic-bezier(.34, 1.4, .64, 1); }
+.c4-card[role="button"] { cursor: pointer; }
+.c4-card[role="button"]:active { transform: scale(.98); }
+.c4-k { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
+.c4-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--text); flex: none; }
+.c4-ic svg { width: 20px; height: 20px; }
+.c4-pill { margin-left: auto; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: var(--sec-soft); color: var(--sec-ink); max-width: 55%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c4-pill.bad { background: var(--bad-bg); color: var(--bad-fg); }
+.c4-n { display: block; margin-top: auto; padding-top: 18px; font-size: 60px; font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.c4-n.bad { color: var(--bad); }
+.c4-n small { font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--muted); margin-left: 6px; }
+.c4-s { display: block; font-size: 14px; color: var(--muted); margin-top: 8px; }
+.c4-s.sm { font-size: 13px; }
+.c4-s.bad { color: var(--bad); }
+.c4-seg { display: flex; gap: 4px; height: 24px; margin-top: 14px; }
+.c4-seg i { flex: 1; border-radius: 6px; background: var(--line); transform-origin: bottom; animation: c4seg .6s cubic-bezier(.34, 1.4, .64, 1) both; }
+.c4-seg i.on { background: var(--sec); }
+@keyframes c4seg { from { transform: scaleY(.3); opacity: .3; } to { transform: none; opacity: 1; } }
+.c4-dots { position: relative; display: flex; justify-content: center; margin: 0 0 -8px; }
+.c4-dots button { position: relative; width: 15px; height: 40px; display: grid; place-items: center; background: none; border: 0; padding: 0; transition: width .35s cubic-bezier(.34, 1.4, .64, 1); }
+.c4-dots button.on { width: 30px; }
+.c4-dots i { width: 7px; height: 7px; border-radius: 99px; background: color-mix(in srgb, var(--text) 25%, transparent); transition: width .35s, background .3s; }
+.c4-dots button.on i { width: 22px; background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .c4-seg i { animation: none; } }
