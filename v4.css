@@ -68,3 +68,15 @@
 .c4-dots i { width: 7px; height: 7px; border-radius: 99px; background: color-mix(in srgb, var(--text) 25%, transparent); transition: width .35s, background .3s; }
 .c4-dots button.on i { width: 22px; background: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .c4-seg i { animation: none; } }
+
+/* ---------- หน้าในแบบ mock (5 ธ.ค. 2026) ---------- */
+/* mock Finance ไม่มีตัวการ์ตูน: ซ่อนต้นไม้/ตัวละครบนการ์ด และหมวด "ตัวละคร" ในตั้งค่า */
+.v4 .buddy, .v4 .set-title[data-i18n="set_buddy"], .v4 .set-title[data-i18n="set_buddy"] + .panel { display: none !important; }
+/* หลอดน้ำ → แถบเรียบแบบ mock (track 8px สี Secondary) */
+.v4 .tube { height: 8px; }
+.v4 .tube-in, :root.v4[data-alpha-mode] .tube-in { border-radius: 99px; background: var(--line); box-shadow: none; }
+.v4 .tube-in::after, .v4 .tube-glow { display: none; }
+.v4 .tube i, :root.v4[data-alpha-mode] .tube i { min-width: 8px; border-radius: 99px; background: var(--sec); }
+.v4 .tube.over i, :root.v4[data-alpha-mode] .tube.over i { background: var(--bad); }
+/* ตัวเลขใหญ่บนการ์ดสรุป ไม่ต้องเว้นที่ให้ต้นไม้ */
+.v4 .balance, .v4 .panel.loan-sum { padding-right: 20px; }
