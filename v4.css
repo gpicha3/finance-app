@@ -1,0 +1,40 @@
+/* v4 Soft Cream (#88 · 5 ธ.ค. 2026) — โหลดต่อจาก styles.css · สีมาจาก v4.js (Primary/Secondary ของหน้า Alpha)
+   การ์ดมน 26px เงาลึก · ตัวเลขหนาใหญ่ · ปุ่ม ‹ Hub · แถบเมนูกระจก แท็บที่เลือกเป็นสี Primary ทึบ */
+.v4 body { font-family: "SF Pro Rounded", ui-rounded, -apple-system, "Sukhumvit Set", "Noto Sans Thai", system-ui, sans-serif; }
+.v4 .shell { background: var(--sky); }
+
+/* การ์ด */
+.v4 .panel, .v4 .banner, .v4 .segmented, .v4 .ptr, .v4 .payday {
+  background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.v4 .segmented { background: var(--panel-2); box-shadow: none; }
+.v4 .seg-glider { background: var(--accent); box-shadow: none; }
+
+/* หัวหน้า: ‹ Hub · ชื่อหน้าใหญ่ */
+.v4 .hub-back { gap: 4px; padding: 0 14px 0 8px; height: 36px; border-radius: 99px; font-size: 14px; font-weight: 700;
+  background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: 0 8px 20px -12px rgba(42, 36, 30, .45); color: var(--text); pointer-events: auto; }
+.v4 .hub-back svg { width: 16px; height: 16px; stroke-width: 2.4; }
+.v4 .hb-av { display: none; }
+.v4 #pageTitle { font-size: 34px; font-weight: 800; letter-spacing: -.03em; }
+
+/* ตัวเลขใหญ่หนา */
+.v4 .num { font-weight: 800; letter-spacing: -.05em; }
+.v4 .big { font-weight: 800; letter-spacing: -.04em; }
+.v4 .u { font-weight: 700; color: var(--muted); }
+.v4 .ring-fill, .v4 .ring-glow { stroke: var(--sec); }
+.v4 .status { border-radius: 8px; }
+
+/* แถบเมนู */
+.v4 .tab-glider, .v4 .tabs.dragging .tab-glider { background: var(--accent); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
+.v4 .tabs button.active, .v4 .tabs.dragging button.over { color: var(--on-accent); }
+
+/* ทับชุด "Alpha skin" เดิมใน styles.css (ใช้ :root[data-alpha-mode] ซึ่งเจาะจงกว่า) */
+:root.v4[data-alpha-mode] .panel, :root.v4[data-alpha-mode] .banner, :root.v4[data-alpha-mode] .ptr, :root.v4[data-alpha-mode] .payday {
+  background: var(--glass); border-color: var(--glass-edge); box-shadow: var(--glass-shadow); }
+:root.v4[data-alpha-mode] .segmented { background: var(--panel-2); border-color: var(--glass-edge); box-shadow: none; }
+:root.v4[data-alpha-mode] .tab-glider { background: var(--accent); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
+:root.v4[data-alpha-mode] .tabs button.active { color: var(--on-accent); }
+:root.v4[data-alpha-mode] .ring-fill:not(.bad), :root.v4[data-alpha-mode] .ring-glow:not(.bad) { stroke: var(--sec); }
+:root.v4[data-alpha-mode] .hub-back { background: var(--glass); border: 1px solid var(--glass-edge); color: var(--text); }
+:root.v4[data-alpha-mode] .banner button, :root.v4[data-alpha-mode] .tile .go, :root.v4[data-alpha-mode] .sv-more { color: var(--sec-ink); }
+:root.v4[data-alpha-mode] .payday i { background: var(--sec-soft); }
