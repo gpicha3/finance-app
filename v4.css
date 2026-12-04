@@ -157,3 +157,49 @@
 .v4 .list summary:has(.c4-ic) .tube, .v4 .list summary:has(.c4-ic) small { grid-column: 2 / -1; }
 .v4 .list summary:has(.c4-ic) .c4-ic { grid-row: span 2; }
 .v4 .list summary b { font-weight: 800; }
+
+/* ---------- แท็บแบบ mock: Today · Cycle · Bills · Savings · Settings (5 ธ.ค. 2026 รอบ 3) ---------- */
+.v4 .pg4-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.v4 .pg4-row .pager-title { flex: 1; text-align: center; display: flex; flex-direction: column; }
+.v4 .pg4-row .pager-title b { font-size: 16px; font-weight: 800; }
+.v4 .pg4-row .pager-title small { font-size: 12.5px; color: var(--muted); }
+.v4 .ib4 { width: 40px; height: 40px; flex: none; border-radius: 99px; border: 0; background: transparent; color: var(--text); display: grid; place-items: center; }
+.v4 .ib4 svg { width: 20px; height: 20px; }
+.v4 .ib4:disabled { opacity: .3; }
+.v4 .btn4.full { display: block; width: 100%; margin-top: 12px; }
+.v4 .trk4.two { display: flex; gap: 2px; }
+.v4 .trk4.two i { border-radius: 0; }
+.v4 .trk4.two i:first-child { border-radius: 99px 0 0 99px; }
+.v4 .trk4.two i.b { background: var(--text); opacity: .7; }
+.v4 .cols4.c3 { grid-template-columns: 1fr 1fr 1fr; }
+.v4 .cols4 b.acc4 { color: var(--sec); }
+.v4 .h4 { display: block; font-size: 16px; font-weight: 800; margin-bottom: 10px; }
+.v4 .li4.flat { padding: 0 0 12px; }
+.v4 .rowx4 { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.v4 .sum4.left { text-align: left; }
+.v4 .sv4-line { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13.5px; color: var(--muted); margin: -4px 0 12px; }
+.v4 .sv4-line .good { color: var(--good, #3fae6a); font-weight: 700; }
+.v4 .sv4-line .bad { color: var(--bad); font-weight: 700; }
+.v4 .acct4 em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--muted); font-weight: 600; }
+.v4 .acct4 small { font-size: 12px; color: var(--muted); }
+.v4 .sw4.o { background: var(--bad); }
+.v4 .li4 > .sw4 { flex: none; margin: 0 4px; }
+.v4 .li4 .v.good { color: var(--good, #3fae6a); } .v4 .li4 .v.bad { color: var(--bad); }
+.v4 .seg4 { display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: var(--panel-2); margin: 6px 0 12px; }
+.v4 .seg4 button { flex: 1; height: 34px; border: 0; border-radius: 99px; background: transparent; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 700; }
+.v4 .seg4 button.on { background: var(--card, var(--glass)); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.v4 .bars4 { width: 100%; height: auto; display: block; }
+.v4 .bars4 rect { fill: var(--sec); opacity: .5; }
+.v4 .bars4 rect.hi { opacity: 1; }
+.v4 .bars4 rect.neg { fill: var(--bad); }
+.v4 .bars4 text { font-size: 10px; fill: var(--muted); font-family: inherit; }
+.v4 .bars4 text.v { font-weight: 700; fill: var(--text); }
+.v4 .list summary .dim4 { font-style: normal; font-weight: 600; color: var(--muted); font-size: .85em; }
+.v4 .cycle-extra { display: none; }
+/* ตั้งค่า: หัวข้อแบบ mock + ไอคอนหน้าแถว "ตั้งค่าที่ Alpha" */
+.v4 .set-title { margin: 22px 4px 8px; font-size: 16px; font-weight: 800; color: var(--text); text-transform: none; letter-spacing: 0; }
+.v4 .alpha-link::before { content: ""; width: 40px; height: 40px; flex: none; border-radius: 12px; margin-right: 12px;
+  background: var(--ic-a) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8'/%3E%3C/svg%3E") center / 20px no-repeat; }
+.v4 .alpha-link { display: flex; align-items: center; }
+.v4 .bars4 rect, .v4 .bars4 text { stroke: none !important; }
+.v4 .seg4 button { display: grid; place-items: center; text-align: center; padding: 0 8px; }

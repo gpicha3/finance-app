@@ -3,7 +3,7 @@
 const STRINGS = {
   th: {
     currency: 'บาท', title_today: 'วันนี้', title_cycles: 'รอบเงินเดือน', title_fixed: 'Fixed cost', title_loans: 'การผ่อน', title_settings: 'ตั้งค่า',
-    nav_label: 'เมนูหลัก', nav_today: 'วันนี้', nav_cycles: 'รอบเงิน', nav_fixed: 'Fixed', nav_loans: 'ผ่อน', nav_settings: 'ตั้งค่า',
+    nav_label: 'เมนูหลัก', nav_today: 'Today', nav_cycles: 'Cycle', nav_fixed: 'Bills', nav_loans: 'Savings', nav_settings: 'Settings',
     payday: (n) => `เงินเข้าอีก ${n} วัน`,
     updated_ago: (v) => `อัปเดต${v.startsWith('เมื่อ') ? '' : ' '}${v}`, updating: 'กำลังอัปเดต…', ago_now: 'เมื่อสักครู่', ago_min: (n) => `${n} นาทีที่แล้ว`, ago_hr: (n) => `${n} ชม.ที่แล้ว`, ago_day: (n) => `${n} วันที่แล้ว`,
     savings_title: 'เงินเก็บ', savings_total: 'รวม', savings_formula: '= MAKE + หุ้น', save_in: 'เข้ารอบนี้', save_out: 'ออกรอบนี้', save_recent: 'รายการล่าสุดรอบนี้', show_all: (n) => `ดูทั้งหมด (${n})`, show_less: 'ย่อ', make_left: 'MAKE เหลือ', make_out: 'ดึงออกรอบนี้', stock_v: (s) => `หุ้น ${s}`, stock_pnl: (v) => `กำไร/ขาดทุน ${v}`,
@@ -35,7 +35,7 @@ const STRINGS = {
   },
   en: {
     currency: 'baht', title_today: 'Today', title_cycles: 'Pay cycles', title_fixed: 'Fixed costs', title_loans: 'Installments', title_settings: 'Settings',
-    nav_label: 'Main menu', nav_today: 'Today', nav_cycles: 'Cycles', nav_fixed: 'Fixed', nav_loans: 'Loans', nav_settings: 'Settings',
+    nav_label: 'Main menu', nav_today: 'Today', nav_cycles: 'Cycle', nav_fixed: 'Bills', nav_loans: 'Savings', nav_settings: 'Settings',
     payday: (n) => `Payday in ${n} ${n === 1 ? 'day' : 'days'}`,
     updated_ago: (v) => `Updated ${v}`, updating: 'Updating…', ago_now: 'just now', ago_min: (n) => `${n} min ago`, ago_hr: (n) => `${n} h ago`, ago_day: (n) => `${n} d ago`,
     savings_title: 'Savings', savings_total: 'Total', savings_formula: '= MAKE + stocks', save_in: 'In this cycle', save_out: 'Out this cycle', save_recent: 'Latest this cycle', show_all: (n) => `Show all (${n})`, show_less: 'Show less', make_left: 'MAKE left', make_out: 'Taken out this cycle', stock_v: (s) => `${s} shares`, stock_pnl: (v) => `P/L ${v}`,
