@@ -203,3 +203,24 @@
 .v4 .alpha-link { display: flex; align-items: center; }
 .v4 .bars4 rect, .v4 .bars4 text { stroke: none !important; }
 .v4 .seg4 button { display: grid; place-items: center; text-align: center; padding: 0 8px; }
+
+/* ---------- แผ่นเด้งขึ้นแบบ mock (วันในปฏิทิน · หมวด) 5 ธ.ค. 2026 ---------- */
+.sheet4-wrap { position: fixed; inset: 0; z-index: 200; }
+.sheet4-wrap[hidden] { display: none; }
+.scrim4 { position: absolute; inset: 0; background: rgba(0,0,0,.38); opacity: 0; transition: opacity .35s; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.sheet4 { position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: 88%; overflow-y: auto; border-radius: 34px; padding: 10px 18px calc(env(safe-area-inset-bottom) + 20px);
+  background: var(--card, var(--panel)); border: 1px solid var(--glass-line, var(--line)); box-shadow: 0 -10px 50px rgba(0,0,0,.18); transform: translateY(110%); transition: transform .5s cubic-bezier(.2,.9,.25,1.05); scrollbar-width: none; color: var(--text); }
+.sheet4-wrap.on .scrim4 { opacity: 1; }
+.sheet4-wrap.on .sheet4 { transform: none; }
+.grab4 { width: 40px; height: 5px; border-radius: 5px; background: var(--muted); opacity: .5; margin: 0 auto 14px; }
+.v4 .flat4 { background: var(--panel-2); box-shadow: none; border: 0; padding: 14px 16px; border-radius: 22px; margin-top: 12px; }
+.v4 .c4center { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.v4 .c4center .trk4 { width: 100%; }
+.v4 .big4.sm { font-size: 30px; margin: 0; }
+.v4 .big4.sm i { font-size: 17px; }
+.v4 .dim4 { color: var(--muted); font-style: normal; }
+.v4 .it4 { color: var(--text); font-size: 14px; padding: 3px 0 3px 52px; margin: 0; }
+.v4 .h4x { font-size: 18px; }
+.v4 .sheet4 .li4 .v small { display: block; font-size: 12px; text-align: right; }
+.v4 .sheet4 .list4 .li4 { padding: 10px 0; }
+.v4 .sheet4 .li4.tap:active { opacity: .7; }

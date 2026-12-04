@@ -353,10 +353,80 @@ function bindV4Swipe() {
     if (c) sw.scrollTo({ left: c.offsetLeft - sw.children[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
 }
+const sheetWrap = document.createElement('div');
+sheetWrap.className = 'sheet4-wrap';
+sheetWrap.hidden = true;
+sheetWrap.innerHTML = '<div class="scrim4" data-x></div><div class="sheet4" role="dialog" aria-modal="true"><div class="grab4"></div><div class="sb4"></div></div>';
+document.body.append(sheetWrap);
+const sheetEl = $('.sheet4', sheetWrap);
+function openSheet4(html) {
+  $('.sb4', sheetWrap).innerHTML = html;
+  sheetEl.scrollTop = 0;
+  if (sheetWrap.hidden) { sheetWrap.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => sheetWrap.classList.add('on'))); }
+}
+function closeSheet4() {
+  if (sheetWrap.hidden) return;
+  sheetWrap.classList.remove('on');
+  setTimeout(() => { sheetWrap.hidden = true; }, 380);
+}
+let sheetY = null;
+sheetEl.addEventListener('touchstart', (e) => { sheetY = sheetEl.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+sheetEl.addEventListener('touchend', (e) => { if (sheetY != null && e.changedTouches[0].clientY - sheetY > 80) closeSheet4(); sheetY = null; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet4(); });
+const TH_WD = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+const EN_WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function sheetCycle() {
+  const vm = viewModel();
+  return { vm, c: vm.cycles.find((x) => x.key === state.cycleKey) || vm.current };
+}
+// วัน: ‹ วันที่ › · ใช้ไป / งบวันนี้ · แยกหมวดพร้อมรายการ (แบบ mock daySheet)
+function daySheet(key) {
+  const { vm, c } = sheetCycle();
+  const d = Calc.dailyBreakdown(c, vm.now);
+  const days = d.days.filter((x) => Calc.parseYmd(x.date)).slice().reverse();
+  const k = days.findIndex((x) => ymd4(Calc.parseYmd(x.date)) === key);
+  if (k < 0) return;
+  const day = days[k], date = Calc.parseYmd(day.date);
+  const isToday = Calc.daysBetween(vm.now, date) === 0;
+  const lim = d.limit || 0;
+  const cats = new Map();
+  day.rows.forEach((r) => { const n = r.category || L4('อื่นๆ', 'Other'); if (!cats.has(n)) cats.set(n, []); cats.get(n).push(r); });
+  const nav = (dir, x) => `<button type="button" class="ib4" ${x ? `data-day4="${ymd4(Calc.parseYmd(x.date))}"` : 'disabled'} aria-label="${dir < 0 ? L4('วันก่อน', 'Previous day') : L4('วันถัดไป', 'Next day')}">${dir < 0 ? IC4.back : IC4.next}</button>`;
+  openSheet4(`<div class="pg4-row">${nav(-1, days[k - 1])}<div class="pager-title"><b>${esc(Calc.fmtDate(date))}</b><small>${LANG === 'en' ? EN_WD[date.getDay()] : `วัน${TH_WD[date.getDay()]}`}${isToday ? L4(' · วันนี้', ' · today') : ''}</small></div>${nav(1, days[k + 1])}</div>
+    <div class="card4 flat4 c4center"><small class="dim4">${L4('ใช้ไป / งบวันนี้', 'Spent / daily budget')}</small>
+      <b class="big4 sm">${plain(day.total)}<i> / ${plain(lim)}</i></b>
+      <div class="trk4 ${day.over ? 'bad' : ''}"><i style="width:${lim ? Math.min(100, (day.total / lim) * 100).toFixed(1) : 0}%"></i></div>
+      <span class="c4-pill ${day.over ? 'bad' : ''}">${day.over ? `${L4('เกิน', 'Over by')} ${plain(day.total - lim)} ${t('currency')}` : `${L4('เหลือ', 'Left')} ${plain(lim - day.total)} ${t('currency')}`}</span></div>
+    ${[...cats].map(([n, rows]) => `<div class="card4 flat4">${li4(icOf(n), esc(n), `${rows.length} ${L4('รายการ', 'items')}`, money(rows.reduce((a, r) => a + r.amount, 0)), '', 'flat')}
+      <div class="hr4"></div>${rows.map((r) => `<div class="rowx4 it4"><span>${esc(r.item) || '–'}${r.note ? ` <i class="dim4">· ${esc(r.note)}</i>` : ''}</span><span>${money(r.amount)}</span></div>`).join('')}</div>`).join('')}`);
+}
+// หมวด: ยอดรอบนี้ · กราฟ 10 วันล่าสุด · รายการแต่ละวัน (แตะ = ดูวันนั้น) (แบบ mock catSheet)
+function catSheet(name) {
+  const { vm, c } = sheetCycle();
+  const income = name === '__income';
+  const rows = income ? c.incomeRows : (c.categories.find((x) => x.name === name)?.rows || []);
+  const total = rows.reduce((a, r) => a + (r.amount || 0), 0);
+  const food = !income && name === 'กิน' && isNamed(c) ? Calc.foodActual(c, vm.savingsCycles.get(c.key)) : null;
+  const byDay = new Map();
+  rows.forEach((r) => { const d = Calc.parseYmd(r.date); const k = d ? ymd4(d) : '-'; if (!byDay.has(k)) byDay.set(k, { d, rows: [] }); byDay.get(k).rows.push(r); });
+  const list = [...byDay.values()].sort((a, b) => (b.d || 0) - (a.d || 0));
+  const sum = (x) => x.rows.reduce((a, r) => a + r.amount, 0);
+  const pts = list.filter((x) => x.d).slice(0, 10).reverse().map((x) => ({ l: String(x.d.getDate()), v: sum(x) }));
+  openSheet4(`<div class="li4 flat">${chip4(income ? 'income' : icOf(name))}<span class="t"><b class="h4x">${income ? t('income') : esc(name)}</b><small>${esc(cycleRange(c))}</small></span><span class="v">${money(food ? food.total : total)}${food ? `<small class="dim4">/ ${plain(food.budget)}</small>` : ''}</span></div>
+    ${food ? `<div class="trk4 ${food.total > food.budget ? 'bad' : ''}"><i style="width:${Math.min(100, (food.total / food.budget) * 100).toFixed(1)}%"></i></div>` : ''}
+    ${pts.length > 1 ? `${bars4(pts)}<p class="pg4-sub">${L4('10 วันล่าสุดที่มีรายการ', 'Last 10 days with spending')}</p>` : ''}
+    <div class="card4 flat4 list4">${list.map((x) => `<div class="li4 tap" ${x.d ? `data-day4="${ymd4(x.d)}"` : ''}><span class="t"><b>${x.d ? esc(Calc.fmtDayMonth(x.d)) : t('no_date')}</b><small>${x.rows.map((r) => esc(r.item || '–')).join(' · ')}</small></span><span class="v">${money(sum(x))}</span></div>`).join('') || `<p class="empty">${t('no_expense')}</p>`}</div>`);
+}
+sheetWrap.addEventListener('click', (e) => {
+  if (e.target.closest('[data-x]')) { closeSheet4(); return; }
+  const d = e.target.closest('[data-day4]');
+  if (d && !d.disabled) daySheet(d.dataset.day4);
+});
 $('#view-cycles').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-cal-day]'); if (!b) return;
-  state.calDay = state.calDay === b.dataset.calDay ? null : b.dataset.calDay;
-  renderCycles(viewModel());
+  const b = e.target.closest('[data-cal-day]');
+  if (b) { daySheet(b.dataset.calDay); return; }
+  const s = e.target.closest('summary[data-cat4]');
+  if (s) { e.preventDefault(); catSheet(s.dataset.cat4); }
 });
 $('#view-today').addEventListener('click', (e) => {
   if (e.target.closest('[data-v4-sav]')) showTab('loans');
@@ -428,7 +498,7 @@ function v4Calendar(c, now) {
     const fut = Calc.daysBetween(now, day) > 0;
     const cls = x ? (x.over ? 'bad' : d.limit && x.total >= d.limit * 0.8 ? 'warn' : 'ok') : fut ? 'fut' : 'zero';
     const isToday = Calc.daysBetween(now, day) === 0;
-    cells += `<button type="button" class="cal4-d ${cls}${isToday ? ' today' : ''}${state.calDay === key ? ' sel' : ''}" data-cal-day="${key}" ${x ? '' : 'disabled'} style="${k === 0 ? `grid-column-start:${pad + 1}` : ''}">${day.getDate()}</button>`;
+    cells += `<button type="button" class="cal4-d ${cls}${isToday ? ' today' : ''}" data-cal-day="${key}" ${x ? '' : 'disabled'} style="${k === 0 ? `grid-column-start:${pad + 1}` : ''}">${day.getDate()}</button>`;
   }
   const sel = state.calDay && by.get(state.calDay);
   const selDate = sel && Calc.parseYmd(sel.date);
@@ -437,7 +507,7 @@ function v4Calendar(c, now) {
       <div class="r"><b class="${d.overCount ? 'bad' : ''}">${L4(`เกิน ${d.overCount} จาก ${d.elapsed ?? 0} วัน`, `Over on ${d.overCount} of ${d.elapsed ?? 0} days`)}</b><small>${d.days.reduce((a, x) => a + x.rows.length, 0)} ${L4('รายการ', 'items')}</small></div></div>
     <div class="cal4-g">${wd.map((w) => `<span class="cal4-w">${w}</span>`).join('')}${cells}</div>
     <div class="cal4-leg"><span><i class="ok"></i>${L4('ในงบ', 'In budget')}</span><span><i class="warn"></i>${L4('เกือบเต็ม', 'Near')}</span><span><i class="bad"></i>${L4('เกิน', 'Over')}</span><em>${L4('แตะวันเพื่อดูรายการ', 'Tap a day')}</em></div>
-    ${sel ? `<div class="cal4-list"><b>${esc(selDate ? Calc.fmtDate(selDate) : sel.date)} · ${money(sel.total)}</b>${sel.rows.map((r) => li4(icOf(r.category || r.item), esc(r.item) || '–', esc(r.category || ''), money(r.amount))).join('')}</div>` : ''}
+    ${false ? `<div class="cal4-list"><b>${esc(selDate ? Calc.fmtDate(selDate) : sel.date)} · ${money(sel.total)}</b>${sel.rows.map((r) => li4(icOf(r.category || r.item), esc(r.item) || '–', esc(r.category || ''), money(r.amount))).join('')}</div>` : ''}
   </section>`;
 }
 function renderCycles(vm) {
@@ -495,7 +565,7 @@ function cycleCategories(c, vm) {
     const note = isFood ? (used > food.budget ? `<small class="bad">${L4('เกินงบ', 'Over by')} ${money(used - food.budget)}</small>` : `<small>${L4('เหลือ', 'Left')} ${money(food.budget - used)}</small>`)
       : `<small>${Math.round(p * 100)}% ${L4('ของรอบ', 'of the cycle')}</small>`;
     return `<details>
-        <summary>${chip4(icOf(cat.name))}<span class="row-name">${esc(cat.name)}</span><b>${money(used)}${isFood ? `<i class="dim4"> / ${plain(food.budget)}</i>` : ''}</b>${CHEV_D}${bar(p * 100, isFood && used > food.budget)}${note}</summary>`;
+        <summary data-cat4="${esc(cat.name)}">${chip4(icOf(cat.name))}<span class="row-name">${esc(cat.name)}</span><b>${money(used)}${isFood ? `<i class="dim4"> / ${plain(food.budget)}</i>` : ''}</b>${CHEV_D}${bar(p * 100, isFood && used > food.budget)}${note}</summary>`;
   };
   return `<section class="panel list">
       ${c.categories.length ? c.categories.map((cat) => `${catRow(cat)}
@@ -503,7 +573,7 @@ function cycleCategories(c, vm) {
       </details>`).join('') : `<p class="empty">${t('no_expense')}</p>`}
     </section>
     ${c.incomeRows.length ? `<section class="panel list"><details>
-      <summary>${chip4('income')}<span class="row-name">${t('income')}</span><b>${money(c.income)}</b>${CHEV_D}</summary>
+      <summary data-cat4="__income">${chip4('income')}<span class="row-name">${t('income')}</span><b>${money(c.income)}</b>${CHEV_D}</summary>
       <ul class="items">${c.incomeRows.map(itemRow).join('')}</ul>
     </details></section>` : ''}`;
 }
@@ -533,22 +603,32 @@ function renderFixed(vm) {
   const el = $('#view-fixed');
   const list = vm.blocks;
   if (!list.length) { el.innerHTML = `<p class="empty-state">${t('no_fix')}</p>`; return; }
-  let b = list.find((x) => x.ym === vm.fixYm) || list[list.length - 1];
+  let idx = list.findIndex((x) => x.ym === (state.fixYm || vm.fixYm));
+  if (idx < 0) idx = list.findIndex((x) => x.ym === vm.fixYm);
+  if (idx < 0) idx = list.length - 1;
+  const b = list[idx];
   state.fixYm = b.ym;
+  const range = Calc.fixPeriod(b.ym);
   const loanItems = b.items.filter((i) => LOAN_RE.test(i.name || ''));
   const ln = loanItems.reduce((a, i) => a + (i.amount || 0), 0);
   const fx = b.total - ln;
   const pc = (v) => (b.income ? Math.max(0, Math.min(100, (v / b.income) * 100)).toFixed(1) : 0);
   const { items, now: monthly, timeline, pending } = vm.loans;
   const active = items.filter((i) => !i.done);
-  el.innerHTML = `<section class="panel card4 sum4">
+  el.innerHTML = `<section class="panel card4 pager4 m4" id="fixPager">
+      <div class="pg4-row"><button type="button" class="ib4" data-fix-step="-1" ${list[idx - 1] ? '' : 'disabled'} aria-label="${L4('เดือนก่อน', 'Previous month')}">${IC4.back}</button>
+        <div class="pager-title"><b>${esc(Calc.fmtYmLong(b.ym))}</b><small>${esc(Calc.fmtRange(range.start, range.end))}</small></div>
+        <button type="button" class="ib4" data-fix-step="1" ${list[idx + 1] ? '' : 'disabled'} aria-label="${L4('เดือนถัดไป', 'Next month')}">${IC4.next}</button></div>
+      ${b.ym === vm.fixYm ? '' : `<button type="button" class="btn4 full" data-fix-now>${L4('กลับเดือนปัจจุบัน', 'Back to this month')}</button>`}
+    </section>
+    <section class="panel card4 sum4">
       <small>${L4('เงินเดือน', 'Salary')}</small>
       <b class="big4">${plain(b.income)}<i>${t('currency')}</i></b>
       <div class="trk4 two"><i style="width:${pc(fx)}%"></i>${ln ? `<i class="b" style="width:${pc(ln)}%"></i>` : ''}</div>
       <div class="cols4 ${ln ? 'c3' : ''}"><div><span><i class="sw4"></i>Fixed</span><b>${plain(fx)}</b></div>${ln ? `<div><span><i class="sw4 b"></i>${L4('ผ่อน', 'Loans')}</span><b>${plain(ln)}</b></div>` : ''}<div><span>${L4('เหลือใช้', 'Left')}</span><b class="${b.balance < 0 ? 'bad' : 'acc4'}">${b.balance < 0 ? '−' : ''}${plain(Math.abs(b.balance))}</b></div></div>
       <p class="pg4-sub">${L4('จ่ายประจำรวม', 'Regular payments')} ${plain(b.total)} ${t('currency')} · ${b.income ? Math.round((b.total / b.income) * 100) : 0}% ${L4('ของเงินเดือน', 'of salary')}</p>
     </section>
-    <h3 class="sec4">Fixed cost · ${L4('ทุกเดือน', 'every month')}</h3>
+    <h3 class="sec4">Fixed cost · ${esc(Calc.fmtYmLong(b.ym))}</h3>
     <section class="panel card4 list4">${b.items.filter((i) => !(ln && LOAN_RE.test(i.name || ''))).map((i) => li4(icOf(i.name), esc(i.name), '', i.amount == null ? '-' : money(i.amount))).join('')}</section>
     ${items.length ? `<h3 class="sec4">${L4('ผ่อน', 'Loans')}</h3>
     ${active.map((i) => `<section class="panel card4">
@@ -647,6 +727,14 @@ $('#view-loans').addEventListener('click', (e) => {
   const a = e.target.closest('[data-sav-chart]'), b = e.target.closest('[data-sav-f]');
   if (a) { state.savChart = a.dataset.savChart; renderLoans(viewModel()); }
   if (b) { state.savF = b.dataset.savF; renderLoans(viewModel()); }
+});
+$('#view-fixed').addEventListener('click', (e) => {
+  const x = e.target.closest('[data-fix-step]');
+  if (!x || x.disabled) return;
+  const vm = viewModel();
+  const i = vm.blocks.findIndex((b) => b.ym === state.fixYm);
+  const nb = vm.blocks[i + Number(x.dataset.fixStep)];
+  if (nb) { state.fixYm = nb.ym; renderFixed(vm); }
 });
 $('#view-cycles').addEventListener('click', (e) => {
   const x = e.target.closest('[data-cyc-step]');
