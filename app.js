@@ -184,9 +184,10 @@ function viewModel() {
 }
 
 /* ---------- วันนี้ ---------- */
+// สถานะมาจาก Calc.planStatus (ตัวเดียวกับ summary facts.status ที่ hub ใช้) · ข้อความ/ไอคอนแต่งที่นี่
 function paceStatus(b) {
-  if (b.left < 0) return { cls: 'bad', icon: ICON_ALERT, text: t('over_budget', money(-b.left)) };
-  if (b.ahead > 0) return { cls: 'warn', icon: ICON_UP, text: t('ahead', money(b.ahead)) };
+  if (b.status === 'bad') return { cls: 'bad', icon: ICON_ALERT, text: t('over_budget', money(-b.left)) };
+  if (b.status === 'warn') return { cls: 'warn', icon: ICON_UP, text: t('ahead', money(b.ahead)) };
   return { cls: 'good', icon: ICON_OK, text: b.ahead < 0 ? t('behind', money(-b.ahead)) : t('on_plan') };
 }
 
@@ -291,11 +292,13 @@ const icv = (k) => ({ food: 'a', bus: 'b', cart: 'c', home: 'd', bolt: 'a', card
 const chip4 = (k) => `<span class="c4-ic" style="background:var(--ic-${icv(k)})">${IC4[k] || IC4.more}</span>`;
 const li4 = (k, title, sub, val, attrs = '', cls = '') => `<div class="li4 ${cls}"${attrs}>${chip4(k)}<span class="t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${val != null ? `<span class="v">${val}</span>` : ''}</div>`;
 const ymd4 = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+// ป้ายสถานะแผน (ทั้งรอบ) ใช้ทั้งการ์ด Today และค่ากิน ให้ตรงกับ Home / รายงานวันนี้ ใน hub
+const pill4 = (st) => `<span class="c4-pill ${st.cls === 'good' ? '' : 'bad'}">${st.cls === 'good' ? L4('ตามแผน', 'On plan') : st.cls === 'bad' ? L4('เกินงบ', 'Over budget') : L4('เร็วกว่าแผน', 'Over pace')}</span>`;
 function v4Cards(vm, st) {
   const b = vm.budget;
   const leftToday = b.allowedToday - b.spentToday;
   const cards = [];
-  cards.push(['Today', card4('', 'wallet', 'a', L4('วันนี้', 'Today'), `<span class="c4-pill ${st.cls === 'good' ? '' : 'bad'}">${st.cls === 'good' ? L4('ตามแผน', 'On plan') : st.cls === 'bad' ? L4('เกินงบ', 'Over budget') : L4('เร็วกว่าแผน', 'Over pace')}</span>`,
+  cards.push(['Today', card4('', 'wallet', 'a', L4('วันนี้', 'Today'), pill4(st),
     `<b class="c4-n ${leftToday < 0 ? 'bad' : ''}">${leftToday < 0 ? '−' : ''}${plain(Math.abs(leftToday))}<small>${t('currency')}</small></b>
      <span class="c4-s">${leftToday < 0 ? L4('ใช้เกินวันนี้', 'Over today') : L4('ใช้ได้อีกวันนี้', 'Left to spend today')} · ${L4('ใช้ไป', 'spent')} ${plain(b.spentToday)} / ${plain(b.allowedToday)}</span>
      ${seg4(b.allowedToday ? b.spentToday / b.allowedToday : 1)}`)]);
@@ -309,7 +312,7 @@ function v4Cards(vm, st) {
     const food = Calc.foodActual(vm.current, sc0);
     const plan = Math.round(food.budget * Math.min(1, (b.plannedPct || 0) / 100));
     const overF = food.total > plan;
-    cards.push(['Food', card4(' role="button" tabindex="0" data-goto="cycles"', 'food', 'c', L4('ค่ากิน', 'Food'), `<span class="c4-pill ${overF ? 'bad' : ''}">${overF ? L4('เกินแผน', 'Over') : L4('ต่ำกว่าแผน', 'Under')}</span>`,
+    cards.push(['Food', card4(' role="button" tabindex="0" data-goto="cycles"', 'food', 'c', L4('ค่ากิน', 'Food'), pill4(st),
       `<b class="c4-n">${plain(Math.abs(plan - food.total))}<small>${t('currency')}</small></b>
        <span class="c4-s">${overF ? L4('เกินแผนค่ากินถึงวันนี้', 'Over the food plan so far') : L4('ต่ำกว่าแผนค่ากินถึงวันนี้', 'Under the food plan so far')} · ${plain(food.total)} / ${plain(food.budget)}</span>
        ${seg4(plan ? food.total / plan : 0, 10)}`)]);
@@ -607,7 +610,6 @@ function cycleDays(c, now) {
 }
 
 /* ---------- Fixed cost ---------- */
-const LOAN_RE = /loan|ผ่อน|งวด|installment/i;
 function renderFixed(vm) {
   const el = $('#view-fixed');
   const list = vm.blocks;
@@ -618,7 +620,7 @@ function renderFixed(vm) {
   const b = list[idx];
   state.fixYm = b.ym;
   const range = Calc.fixPeriod(b.ym);
-  const loanItems = b.items.filter((i) => LOAN_RE.test(i.name || ''));
+  const loanItems = Calc.loanRows(b.items, vm.loans.items, b.ym);
   const ln = loanItems.reduce((a, i) => a + (i.amount || 0), 0);
   const fx = b.total - ln;
   const pc = (v) => (b.income ? Math.max(0, Math.min(100, (v / b.income) * 100)).toFixed(1) : 0);
@@ -638,7 +640,7 @@ function renderFixed(vm) {
       <p class="pg4-sub">${L4('จ่ายประจำรวม', 'Regular payments')} ${plain(b.total)} ${t('currency')} · ${b.income ? Math.round((b.total / b.income) * 100) : 0}% ${L4('ของเงินเดือน', 'of salary')}</p>
     </section>
     <h3 class="sec4">Fixed cost · ${esc(Calc.fmtYmLong(b.ym))}</h3>
-    <section class="panel card4 list4">${b.items.filter((i) => !(ln && LOAN_RE.test(i.name || ''))).map((i) => li4(icOf(i.name), esc(i.name), '', i.amount == null ? '-' : money(i.amount))).join('')}</section>
+    <section class="panel card4 list4">${b.items.filter((i) => !loanItems.includes(i)).map((i) => li4(icOf(i.name), esc(i.name), '', i.amount == null ? '-' : money(i.amount))).join('')}</section>
     ${items.length ? `<h3 class="sec4">${L4('ผ่อน', 'Loans')}</h3>
     ${active.map((i) => `<section class="panel card4">
         ${li4('card', esc(i.name), `${L4('งวดถัดไป', 'Next')} ${esc(Calc.fmtDate(i.nextDue))} · ${L4('หมด', 'ends')} ${esc(Calc.fmtYm(i.endMonth))}`, money(i.monthly), '', 'flat')}

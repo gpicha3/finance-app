@@ -322,3 +322,40 @@ test('เงินเก็บ: ดึงออกต่อรอบตามว
   const s = C.savingsSummary({ make: '999.50', outThisCycle: 350, stock: { symbol: 'X', value: 1000.25, pnl: -5 } });
   assert.equal(s.total, 1999.75);
 });
+
+test('สถานะแผนตัวเดียว: เกินงบ > เร็วกว่าแผน > ตามแผน (7 ธ.ค. 2026)', () => {
+  assert.equal(C.planStatus(-1, -50), 'bad');
+  assert.equal(C.planStatus(100, 10), 'warn');
+  assert.equal(C.planStatus(100, 0), 'good');
+  const b = C.budgetSummary({ expense: 4000, rows: [] }, D('2026-12-07'));
+  assert.equal(b.status, b.ahead > 0 ? 'warn' : 'good');
+});
+
+test('Bills: แถว CC ที่ตรงกับ Installments นับเป็นผ่อน (ยอด ±1 หรือชื่อ) · บล็อก ธ.ค. 2026', () => {
+  const rows = [
+    { name: 'Condo rent', amount: 5750 }, { name: 'Car installments', amount: 11334 },
+    { name: 'Living', amount: 6400 }, { name: 'CC - MacBook', amount: 6059 },
+    { name: 'CC - Car insurance', amount: 3067.69 }, { name: 'CC - iPhone', amount: 3340 }, { name: 'CC - Fuel', amount: 1770 },
+  ];
+  const loans = [
+    { name: 'รถ', monthly: 11334, firstMonth: '2024-01', endMonth: '2029-12' },
+    { name: 'MacBook', monthly: 6059, firstMonth: '2026-06', endMonth: '2027-05' },
+    { name: 'ประกันรถ', monthly: 3067.69, firstMonth: '2026-10', endMonth: '2027-03' },
+    { name: 'iPhone', monthly: 3340, firstMonth: '2026-09', endMonth: '2027-08' },
+    { name: 'เก่า', monthly: 1770, firstMonth: '2025-01', endMonth: '2025-06' },
+  ];
+  const hit = C.loanRows(rows, loans, '2026-12');
+  assert.deepEqual(hit.map((r) => r.name), ['Car installments', 'CC - MacBook', 'CC - Car insurance', 'CC - iPhone']);
+  assert.equal(C.round2(hit.reduce((a, r) => a + r.amount, 0)), 23800.69);
+});
+
+test('เงินเก็บ: จัดรอบตามคอลัมน์ B ถ้ามี (แถว 24 พ.ย. ที่ B = รอบ 25 พ.ย.)', () => {
+  const map = C.savingsByCycle([
+    { date: '2026-11-24', cycle: '25 พ.ย.–24 ธ.ค.', type: 'เข้า', amount: 1629.95 },
+    { date: '2026-11-27', cycle: '25 พ.ย.–24 ธ.ค.', type: 'ออก', amount: -495, category: 'อื่นๆ' },
+    { date: '2026-12-01', type: 'เข้า', amount: 460 },
+  ]);
+  assert.equal(map.get('2026-11').in, 2089.95);
+  assert.equal(map.get('2026-11').out, 495);
+  assert.equal(map.get('2026-10'), undefined);
+});

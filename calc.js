@@ -138,6 +138,10 @@
     return round2(total);
   }
 
+  // สถานะแผนตัวเดียวของทุกหน้า (Finance · Home · รายงานวันนี้) ยึดยอดรวมทั้งรอบ 📌 7 ธ.ค. 2026
+  // bad = เกินงบทั้งรอบ · warn = ใช้เร็วกว่าแผนถึงวันนี้ · good = ตามแผน
+  const planStatus = (left, ahead) => (left < 0 ? 'bad' : ahead > 0 ? 'warn' : 'good');
+
   function budgetSummary(cycle, today) {
     const used = cycle ? cycle.expense : 0;
     const left = round2(BUDGET - used);
@@ -162,6 +166,7 @@
       budget: BUDGET, used, left, days, payday, perDay: left > 0 ? round2(left / days) : 0,
       pct: Math.min(100, (used / BUDGET) * 100),
       planned, plannedPct: (planned / BUDGET) * 100, ahead, spentToday, allowedToday, leaves, mood,
+      status: planStatus(left, ahead),
     };
   }
 
@@ -306,7 +311,10 @@
       const d = parseYmd(r.date);
       const amount = parseNum(r.amount);
       if (!d || amount == null) return;
-      const key = cycleKeyOf(d);
+      // รอบ = คอลัมน์ B (รอบเงินเดือน) แบบเดียวกับ Daily Log และสูตรกล่อง H:I ของชีต 📌 7 ธ.ค. 2026
+      // (แถว 24 พ.ย. ที่ B = รอบ 25 พ.ย. ต้องนับในรอบ 25 พ.ย.) · ไม่มี/อ่านคอลัมน์ B ไม่ได้ ค่อยใช้วันที่
+      const rc = r.cycle ? resolveCycle(r) : null;
+      const key = rc && !rc.key.startsWith('x:') ? rc.key : cycleKeyOf(d);
       if (!map.has(key)) map.set(key, { key, out: 0, in: 0, food: 0, rows: [] });
       const c = map.get(key);
       c.rows.push(r);
@@ -341,13 +349,30 @@
     };
   }
 
+  // แถวไหนในบล็อก Fix cost เป็นค่าผ่อน 📌 7 ธ.ค. 2026: ชื่อแถวในชีตไม่มีคำว่า "ผ่อน" (เช่น "CC - MacBook")
+  // → จับคู่กับรายการในแท็บ Installments ที่ผ่อนอยู่ในเดือนของบล็อก: ยอดเท่ากัน (±1 บาท) หรือชื่อตรงกัน (ตัด "CC - " ออก) · 1 รายการจับได้แถวเดียว
+  // เผื่อไว้: ชื่อที่มี installment/ผ่อน/งวด/loan นับเป็นผ่อนเสมอ
+  const LOAN_NAME = /loan|ผ่อน|งวด|installment/i;
+  function loanRows(blockItems, loanItems, ym) {
+    const open = (loanItems || []).filter((i) => i.firstMonth <= ym && ym <= i.endMonth);
+    const used = new Set();
+    const norm = (n) => String(n || '').replace(/^CC\s*-\s*/i, '').trim().toLowerCase();
+    return (blockItems || []).filter((row) => {
+      if (LOAN_NAME.test(row.name || '')) return true;
+      const n = norm(row.name);
+      const hit = open.find((i) => !used.has(i) && ((row.amount != null && Math.abs(row.amount - i.monthly) <= 1) || (n && (n === norm(i.name) || n.includes(norm(i.name)) || norm(i.name).includes(n)))));
+      if (hit) used.add(hit);
+      return !!hit;
+    });
+  }
+
   const api = {
     PAY_DAY, BUDGET, TH_MONTHS, CATEGORIES, EXPENSE, INCOME,
     parseNum, paydayPrep, savingsByCycle, foodActual, savingsSummary,
     round2, parseYmd, ymOf, ymAdd, ymDay, daysBetween,
     fmtDayMonth, fmtDate, fmtYm, fmtYmLong, fmtRange,
     cycleKeyOf, budgetPeriod, fixYmOf, fixPeriod, nextPayday, parseCycleLabel, resolveCycle,
-    buildCycles, budgetSummary, dailyBreakdown, accountSummary, normalizeLink, cycleName, setLang, thDayMonth, installmentStatus, installmentSummary,
+    buildCycles, budgetSummary, planStatus, loanRows, dailyBreakdown, accountSummary, normalizeLink, cycleName, setLang, thDayMonth, installmentStatus, installmentSummary,
   };
   root.Calc = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

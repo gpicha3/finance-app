@@ -113,6 +113,8 @@ export async function getSummary() {
     daysToPayday: isPayday ? 0 : budget.days,
     perDay: budget.days > 0 ? budget.left / budget.days : budget.left,
     over: budget.left < 0 ? -budget.left : 0,
+    // สถานะแผนทั้งรอบ จาก Calc.planStatus (ตัวเดียวกับหน้า Finance) · hub ใช้ค่านี้ตรงๆ ห้ามคิดเอง 📌 7 ธ.ค. 2026
+    status: budget.status, ahead: budget.ahead,
     prevOver: !!prev && prev.expense > budget.budget,
     prevLeft: prev ? budget.budget - prev.expense : null,
     // งวดที่ครบภายใน 14 วัน วันเดียวกันรวมเป็นรายการเดียว เรียงจากใกล้สุด
