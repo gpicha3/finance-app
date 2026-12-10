@@ -178,7 +178,7 @@ function viewModel() {
   const current = cycles.find((c) => c.key === key);
   const savingsCycles = Calc.savingsByCycle(data?.savings?.rows);
   return {
-    now, key, fixYm, cycles, current, budget: Calc.budgetSummary(current, now), loans, blocks, block: blocks.find((b) => b.ym === fixYm),
+    now, key, fixYm, cycles, current, budget: Calc.budgetSummary(current, now, data?.budget), loans, blocks, block: blocks.find((b) => b.ym === fixYm),
     savings: Calc.savingsSummary(data?.savings), savingsCycles,
   };
 }

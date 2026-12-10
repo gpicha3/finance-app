@@ -142,7 +142,12 @@
   // bad = เกินงบทั้งรอบ · warn = ใช้เร็วกว่าแผนถึงวันนี้ · good = ตามแผน
   const planStatus = (left, ahead) => (left < 0 ? 'bad' : ahead > 0 ? 'warn' : 'good');
 
-  function budgetSummary(cycle, today) {
+  // งบรอบ = ชีต Daily Log ช่อง J4 (6,400 + เงินยกมา + รายรับ · บอสพิมพ์เอง) ส่งมาเป็น data.budget 📌 11 ธ.ค. 2026
+  // อ่านไม่ได้ (ไม่มี/ไม่ใช่ตัวเลข/≤ 0) → ใช้ 6,400 สำรอง · ห้ามคิดเองจาก 6,400 + แถวรายรับ (จะขาดเงินยกมา)
+  const resolveBudget = (v) => { const n = parseNum(v); return Number.isFinite(n) && n > 0 ? round2(n) : BUDGET; };
+
+  function budgetSummary(cycle, today, sheetBudget) {
+    const BUDGET = resolveBudget(sheetBudget);
     const used = cycle ? cycle.expense : 0;
     const left = round2(BUDGET - used);
     const payday = nextPayday(today);
@@ -372,7 +377,7 @@
     round2, parseYmd, ymOf, ymAdd, ymDay, daysBetween,
     fmtDayMonth, fmtDate, fmtYm, fmtYmLong, fmtRange,
     cycleKeyOf, budgetPeriod, fixYmOf, fixPeriod, nextPayday, parseCycleLabel, resolveCycle,
-    buildCycles, budgetSummary, planStatus, loanRows, dailyBreakdown, accountSummary, normalizeLink, cycleName, setLang, thDayMonth, installmentStatus, installmentSummary,
+    buildCycles, budgetSummary, resolveBudget, planStatus, loanRows, dailyBreakdown, accountSummary, normalizeLink, cycleName, setLang, thDayMonth, installmentStatus, installmentSummary,
   };
   root.Calc = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

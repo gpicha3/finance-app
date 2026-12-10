@@ -60,7 +60,7 @@ iPhone (PWA)  ⇄  Google Apps Script (Web App + TOKEN)  ⇄  Google Sheet "Fina
 
 ## Apps Script actions
 
-- `GET ?k=TOKEN` → `{ fixCost: [...], daily: [...], installments: [...] }`
+- `GET ?k=TOKEN` → `{ fixCost: [...], daily: [...], installments: [...], budget: <Daily Log J4> }` · `budget` ไม่มี/อ่านไม่ได้ → แอปใช้ 6,400 📌 11 ธ.ค. 2026
 - TOKEN ผิด → `{ error: 'unauthorized' }` · อ่านไม่สำเร็จ → `{ error: 'ข้อความ' }`
 
 ## ติดตั้ง / อัปเดต Apps Script

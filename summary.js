@@ -32,7 +32,7 @@ export async function getSummary() {
   const key = Calc.cycleKeyOf(today);
   const cycles = Calc.buildCycles(data.daily || [], today);
   const current = cycles.find((c) => c.key === key);
-  const budget = Calc.budgetSummary(current, today);
+  const budget = Calc.budgetSummary(current, today, data.budget);
   const loans = Calc.installmentSummary(data.installments || [], today);
   // ยอดเตรียมวันเงินเข้า (Fix cost: ttb + บิลบัตร) แทนยอดผ่อนของวันเดียวกัน ไม่บวกซ้ำ
   const prep = Calc.paydayPrep(data.fixCost || [], data.installments || [], today);

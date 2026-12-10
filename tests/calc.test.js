@@ -359,3 +359,19 @@ test('เงินเก็บ: จัดรอบตามคอลัมน์
   assert.equal(map.get('2026-11').out, 495);
   assert.equal(map.get('2026-10'), undefined);
 });
+
+test('งบรอบอ่านจากชีต (data.budget = J4) · อ่านไม่ได้ใช้ 6,400', () => {
+  // 11 ธ.ค. เหลือ 14 วันรวมวันนี้ · ยอดสมมติ
+  const cyc = { expense: 1000, rows: [] };
+  const s = C.budgetSummary(cyc, D('2026-12-11'), 7000);
+  assert.equal(s.days, 14);
+  assert.equal(s.budget, 7000);
+  assert.equal(s.left, 6000);
+  assert.equal(s.allowedToday, C.round2(6000 / 14));
+  // รายจ่ายของวันนี้ไม่ทำให้ "ใช้ได้วันนี้" ลด
+  const withToday = { expense: 1100, rows: [row('2026-12-11', '', 100)] };
+  assert.equal(C.budgetSummary(withToday, D('2026-12-11'), '7,000').allowedToday, C.round2(6000 / 14));
+  for (const bad of [undefined, null, '', 'abc', 0, -5]) {
+    assert.equal(C.budgetSummary(cyc, D('2026-12-11'), bad).budget, 6400);
+  }
+});
